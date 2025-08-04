@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Interactive Guide to European Pensions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A thematic, single-page scrolling application that presents a clear narrative. It begins with the high-level problem (cross-border taxation), explains the underlying pension models (Bismarck vs. Beveridge), provides an interactive dashboard for data exploration (charts for retirement ages and contribution years), and concludes with the practicalities of EU coordination. This structure was chosen to guide the user through a complex topic in a logical, digestible way, using interactive elements to enhance engagement and understanding. -->
+    <!-- Visualization & Content Choices: The core data (retirement ages, contribution years) is presented using interactive bar charts via Chart.js. Goal: Compare metrics across key countries. Viz/Presentation: Grouped bar charts on <canvas>. Interaction: A toggle button updates the retirement age chart to show future projections, making the data dynamic. Tooltips provide precise figures on hover. Justification: Bar charts are optimal for direct comparison, and the interactive element allows users to explore data layers without cluttering the UI, improving engagement over static tables. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4; /* Warm Neutral - Main Background */
+            color: #333D4B;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+        }
+        .accent-bg { background-color: #4A6C6F; } /* Muted Teal */
+        .accent-text { color: #4A6C6F; }
+        .accent-border { border-color: #4A6C6F; }
+        .secondary-bg { background-color: #EAE7E1; } /* Lighter Beige for contrast */
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="accent-bg text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl md:text-2xl font-bold">Navigating European Pensions</h1>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#problem" class="text-sm font-medium hover:underline">The Challenge</a>
+                    <a href="#models" class="text-sm font-medium hover:underline">Pension Models</a>
+                    <a href="#dashboard" class="text-sm font-medium hover:underline">Dashboard</a>
+                    <a href="#coordination" class="text-sm font-medium hover:underline">Coordination</a>
+                    <a href="#regulations" class="text-sm font-medium hover:underline">Regulations</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <section id="problem" class="my-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 accent-text">The Cross-Border Pension Challenge</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto text-gray-600">
+                For anyone who has worked in multiple EU countries, planning for retirement can be complex. The rules of your "source country" (where you paid into the system) may differ significantly from your "residence country" (where you plan to retire). This guide breaks down the key concepts to help you understand how your pension rights are coordinated and taxed across Europe.
+            </p>
+        </section>
+
+        <section class="my-16">
+             <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="prose lg:prose-lg max-w-none text-gray-700">
+                    <h3 class="text-2xl font-semibold mb-3">The "Nasty Pension Tax Dilemma"</h3>
+                    <p>The core issue in European pension taxation is often called the "nasty pension tax dilemma." It stems from the common **EET (Exempt, Exempt, Taxed)** system. Under this model, your pension contributions and investment gains are tax-exempt, but the final payout is taxed.</p>
+                    <p>This creates a conflict when you move countries: the **source country**, where you worked and received tax relief on contributions, loses out on tax revenue. Instead, the **residence country**, where you live during retirement, gets to tax the pension payout. This fundamental principle is crucial: your effective tax rate is determined by where you live when you receive your pension.</p>
+                </div>
+                <div class="card p-6 rounded-xl shadow-lg border-l-4 accent-border">
+                    <h4 class="font-bold text-xl mb-2 accent-text">Case Study: The Polish IKE Account</h4>
+                    <p class="text-gray-600">The Polish **IKE (Individual Retirement Account)** is a perfect example of this complexity. Under Polish law, withdrawals can be completely tax-free if certain age and contribution conditions are met. However, if you become a tax resident of another country, like France, that country is not obligated to honor Poland's tax exemption. France would likely apply its own tax laws to the IKE withdrawal, potentially negating the primary benefit of the account for a mobile worker.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="models" class="my-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-8 accent-text">The Two Faces of European Pensions</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-8 rounded-xl shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="text-2xl font-bold mb-4">The Bismarck Model</h3>
+                    <p class="text-gray-600 mb-6">Named after German Chancellor Otto von Bismarck, this is a social insurance model designed for **income replacement**.</p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Funding:</strong> Primarily from mandatory contributions by employees and employers.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Benefits:</strong> Earnings-related. The more you earn and contribute, the higher your pension.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Goal:</strong> To maintain a similar standard of living after retirement.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Examples:</strong> Germany, France, Austria, Italy.</li>
+                    </ul>
+                </div>
+                <div class="card p-8 rounded-xl shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="text-2xl font-bold mb-4">The Beveridge Model</h3>
+                    <p class="text-gray-600 mb-6">Named after British economist William Beveridge, this is a universal model focused on **poverty prevention**.</p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Funding:</strong> Primarily from general state taxes.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Benefits:</strong> A universal, flat-rate pension for all citizens.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Goal:</strong> To provide a basic safety net and ensure a minimum income.</li>
+                        <li class="flex items-start"><span class="accent-text font-bold mr-2">▶</span> <strong>Examples:</strong> United Kingdom, Denmark, Sweden.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard" class="my-20 scroll-mt-20 secondary-bg p-8 rounded-xl">
+            <h2 class="text-3xl font-bold text-center mb-2 accent-text">Pension Dashboard</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto text-gray-600 mb-8">
+                Compare key pension metrics across several major European economies. Note the significant variations in both eligibility requirements and retirement ages.
+            </p>
+            
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-center mb-4">Retirement Ages: Current vs. Future</h3>
+                    <div class="chart-container">
+                        <canvas id="retirementAgeChart"></canvas>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button id="toggleAgeViewBtn" class="accent-bg text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-opacity-90 transition-colors">Show Future Planned Ages</button>
+                    </div>
+                </div>
+                <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-center mb-4">Minimum Contribution Years for Eligibility</h3>
+                     <div class="chart-container">
+                        <canvas id="contributionYearsChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-4">Years required to qualify for the state/minimum state pension.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="coordination" class="my-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-8 accent-text">How It All Comes Together</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="space-y-8">
+                    <div class="card p-6 rounded-xl shadow-lg flex items-start space-x-4">
+                        <div class="accent-bg text-white font-bold rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center text-xl">1</div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Aggregation of Periods</h3>
+                            <p class="text-gray-600 mt-1">Your work history from all EU countries is combined. If you worked 5 years in Germany and 5 in Poland, the UK (which requires 10 years) will recognize you as eligible, even though you only have 5 UK years.</p>
+                        </div>
+                    </div>
+                    <div class="card p-6 rounded-xl shadow-lg flex items-start space-x-4">
+                        <div class="accent-bg text-white font-bold rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center text-xl">2</div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Pro-Rata Payouts</h3>
+                            <p class="text-gray-600 mt-1">You don't get one "EU pension." Each country pays you a separate, partial pension based *only* on the contributions you made there. In the example above, the UK would pay you a pension proportional to your 5 years of UK contributions.</p>
+                        </div>
+                    </div>
+                    <div class="card p-6 rounded-xl shadow-lg flex items-start space-x-4">
+                        <div class="accent-bg text-white font-bold rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center text-xl">3</div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Staggered Retirement</h3>
+                            <p class="text-gray-600 mt-1">Because retirement ages differ, you'll start receiving your pensions at different times. You might start collecting your Polish pension at age 60 (for women), but have to wait until 67 to receive your German pension, creating a potential income gap that requires planning.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="regulations" class="my-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-8 accent-text">The Legal Framework: Regulations and Treaties</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="prose lg:prose-lg max-w-none text-gray-700">
+                    <p>The principles of pension coordination and taxation are governed by a combination of EU law and bilateral agreements. The primary legal instruments are:</p>
+                    <ul class="list-disc list-inside">
+                        <li><strong>EU Regulations on Social Security:</strong> Regulations (EC) No 883/2004 and No 987/2009 establish the fundamental rules for social security coordination within the European Union. They ensure that individuals moving between Member States do not lose their social security rights, including pension entitlements. These regulations are the basis for the "aggregation of periods" principle.</li>
+                        <li><strong>Double Taxation Treaties (DTTs):</strong> The specific rules on how pension payouts are taxed are typically outlined in bilateral tax treaties between individual countries. These treaties prevent you from being taxed twice on the same income and specify which country has the right to tax your pension. In most cases, the DTTs give the country of **residence** the right to tax private pension income, while state pensions are often taxed by the **source** country.</li>
+                    </ul>
+                    <p>Understanding the interplay between these two sets of rules is critical. While EU regulations protect your right to a pension, it is the DTT between your source country and your residence country that determines the final tax bill.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="secondary-bg mt-16 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-500">
+            <p>&copy; 2025 Interactive Pension Guide. Information is for illustrative purposes only.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pensionData = {
+                countries: ['Germany', 'United Kingdom', 'Poland', 'France'],
+                ages: {
+                    current: {
+                        men: [66, 66, 65, 64],
+                        women: [66, 66, 60, 64],
+                        label: 'Current Retirement Age'
+                    },
+                    future: {
+                        men: [67, 68, 65, 64],
+                        women: [67, 68, 60, 64],
+                        label: 'Future Planned Age'
+                    }
+                },
+                contributions: {
+                    men: [5, 10, 25, 43],
+                    women: [5, 10, 20, 43]
+                }
+            };
+
+            let currentAgeView = 'current';
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y + ' years';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Years'
+                        }
+                    }
+                }
+            };
+            
+            const wrapLabel = (label) => {
+                const maxLength = 16;
+                if (label.length > maxLength) {
+                    const words = label.split(' ');
+                    const lines = [];
+                    let currentLine = '';
+                    words.forEach(word => {
+                        if ((currentLine + word).length > maxLength) {
+                            lines.push(currentLine.trim());
+                            currentLine = '';
+                        }
+                        currentLine += word + ' ';
+                    });
+                    lines.push(currentLine.trim());
+                    return lines;
+                }
+                return label;
+            };
+
+            const retirementAgeCtx = document.getElementById('retirementAgeChart').getContext('2d');
+            const retirementAgeChart = new Chart(retirementAgeCtx, {
+                type: 'bar',
+                data: {
+                    labels: pensionData.countries,
+                    datasets: [{
+                        label: 'Men',
+                        data: pensionData.ages.current.men,
+                        backgroundColor: 'rgba(74, 108, 111, 0.7)',
+                        borderColor: 'rgba(74, 108, 111, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Women',
+                        data: pensionData.ages.current.women,
+                        backgroundColor: 'rgba(234, 231, 225, 0.7)',
+                        borderColor: 'rgba(234, 231, 225, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                     plugins: {
+                        ...chartOptions.plugins,
+                        title: {
+                            display: true,
+                            text: pensionData.ages.current.label
+                        }
+                    }
+                }
+            });
+
+            const contributionYearsCtx = document.getElementById('contributionYearsChart').getContext('2d');
+            const contributionYearsChart = new Chart(contributionYearsCtx, {
+                type: 'bar',
+                data: {
+                    labels: pensionData.countries,
+                    datasets: [{
+                        label: 'Men',
+                        data: pensionData.contributions.men,
+                        backgroundColor: 'rgba(74, 108, 111, 0.7)',
+                        borderColor: 'rgba(74, 108, 111, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Women',
+                        data: pensionData.contributions.women,
+                        backgroundColor: 'rgba(234, 231, 225, 0.7)',
+                        borderColor: 'rgba(234, 231, 225, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: chartOptions
+            });
+
+            const toggleAgeViewBtn = document.getElementById('toggleAgeViewBtn');
+            toggleAgeViewBtn.addEventListener('click', () => {
+                currentAgeView = currentAgeView === 'current' ? 'future' : 'current';
+                const viewData = pensionData.ages[currentAgeView];
+                
+                retirementAgeChart.data.datasets[0].data = viewData.men;
+                retirementAgeChart.data.datasets[1].data = viewData.women;
+                retirementAgeChart.options.plugins.title.text = viewData.label;
+                retirementAgeChart.update();
+
+                toggleAgeViewBtn.textContent = currentAgeView === 'current' ? 'Show Future Planned Ages' : 'Show Current Ages';
+            });
+
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
